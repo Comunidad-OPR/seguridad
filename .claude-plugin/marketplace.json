@@ -1,0 +1,18 @@
+{
+  "name": "comunidad-opr-seguridad",
+  "owner": {
+    "name": "OPR Solutions",
+    "url": "https://oprsolutions.mx"
+  },
+  "metadata": {
+    "description": "Skills y agentes gratis de OPR Solutions para su comunidad"
+  },
+  "plugins": [
+    {
+      "name": "opr-seguridad",
+      "source": "./",
+      "description": "Tapa datos personales, revisa skills antes de instalarlas, prueba un bot antes de pagarlo. Tres skills y los agentes guardian y revisor.",
+      "category": "productivity"
+    }
+  ]
+}
