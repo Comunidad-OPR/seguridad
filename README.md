@@ -17,7 +17,7 @@ Una skill es una tarea que la IA ya sabe hacer bien. Las usas en el chat de Clau
 
 | Skill | Para qué sirve |
 |---|---|
-| [**Tapa tus datos**](https://github.com/Comunidad-OPR/tapa-tus-datos) | Una copia de tu archivo sin los datos personales de tus clientes |
+| [**Tapa tus datos**](https://github.com/Comunidad-OPR/tapa-tus-datos) | Te ayuda a tapar los datos de tus clientes antes de compartir un archivo |
 | [**Revisa antes de instalar**](https://github.com/Comunidad-OPR/revisa-antes-de-instalar) | Qué hace de verdad una skill o un plugin que te bajaste |
 | [**Prueba tu agente**](https://github.com/Comunidad-OPR/prueba-tu-agente) | Qué preguntarle a un bot antes de pagarlo, y cómo calificarlo |
 
@@ -27,7 +27,7 @@ Una skill es una tarea que la IA ya sabe hacer bien. Las usas en el chat de Clau
 
 Un agente trabaja sobre una carpeta completa, usa varias skills y te deja el resultado en un archivo. Tú lo revisas, porque ninguno manda mensajes, compra ni borra.
 
-**[guardian](agents/guardian.md).** Revisa una carpeta antes de que la compartas: contraseñas, datos personales, hojas ocultas. Si quieres, te deja una copia limpia.
+**[guardian](agents/guardian.md).** Revisa una carpeta antes de que la compartas: contraseñas, datos personales, hojas ocultas. Si quieres, te prepara una copia aparte sin lo que encontró.
 
 ```
 Usa el agente guardian. Le voy a mandar esta carpeta a una agencia, ¿puedo?

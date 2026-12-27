@@ -1,7 +1,7 @@
 {
   "name": "opr-seguridad",
-  "version": "1.0.0",
-  "description": "Tapa datos personales, revisa skills antes de instalarlas, prueba un bot antes de pagarlo. Tres skills y los agentes guardian y revisor.",
+  "version": "1.0.3",
+  "description": "Ayuda a tapar datos personales, revisa skills antes de instalarlas, prueba un bot antes de pagarlo. Tres skills y los agentes guardian y revisor.",
   "author": {
     "name": "OPR Solutions",
     "url": "https://oprsolutions.mx"
