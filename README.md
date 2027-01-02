@@ -1,11 +1,12 @@
 <picture><source media="(max-width: 600px)" srcset="arte/seguridad-portada-cel.webp"><img src="arte/seguridad-portada.webp" width="100%" alt="Seguridad, plugin gratis de OPR con 3 skills y 2 agentes. Lo que hay que ver antes de compartir, instalar o pagar."></picture>
 
 <p align="center">
-  <a href="https://github.com/Comunidad-OPR/seguridad/releases/latest/download/opr-seguridad.zip"><img src="arte/boton-descargar-oro.webp" height="52" alt="Descargar gratis"></a>
+  <a href="#instálalo-en-claude"><img src="arte/boton-descargar-oro.webp" height="52" alt="Instalar en Claude"></a>
   <a href="#las-3-skills"><img src="arte/boton-que-trae.webp" height="52" alt="Ver qué trae"></a>
 </p>
 
-<p align="center">Para descargarlo no necesitas cuenta de GitHub ni saber programar.</p>
+<p align="center">Gratis. No necesitas cuenta de GitHub ni saber programar.</p>
+<p align="center"><sub>Proyecto independiente de OPR Solutions. No está afiliado a Anthropic ni a OpenAI, ni respaldado por ellos.</sub></p>
 
 Lo que se comparte ya no regresa, y lo que se instala o se paga con prisa después cuesta trabajo quitarlo. Este plugin revisa antes: un archivo que vas a mandar, una skill que te bajaste o un bot que te quieren vender.
 
