@@ -96,6 +96,7 @@ DUDAS = [("posible nombre", re.compile(r"(?i)\b(?:cliente|nombre|paciente|destin
          ("posible identificación", re.compile(r"(?i)\b(?:ine|ife|idmex|credencial|identificaci[oó]n|pasaportes?|passport|matr[ií]cula|placas?|licencia|lic\.)(?![a-z])[^\n]{0,40}?"
                                               r"\b(?:[A-Z]{1,4}[ -]?\d{2,}|\d{2,3}[ -]?[A-Z]{2,3}\b|\d(?:[ -]?\d){5,})")),
          ("posible dirección", re.compile(r"(?i)\b(?:colonia|col\.|depto\.?|fracc\.?)\s+\w")),
+         ("posible nombre", re.compile(r"(?:\b(?:C\.|Sra?\.|Srita\.)|(?i:representad[oa] por))\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+")),
          ("posible correo", re.compile(r"(?i)[\w.+-]\s+@\s+[\w-]|[\w.+-]\s*(?:\(arroba\)|\[arroba\]|\barroba\b)\s*[\w-]")),
          ("posible contraseña", re.compile(r"(?i)\b(?:contrase[ñn]as?|passwords?|clave de acceso|token de acceso)\b(?![^\n]{0,40}¦)")),
          ("posible dirección", re.compile(r"\b(?i:calle|avenida|av\.?|colonia|col\.|fraccionamiento)\s+(?:(?:de|del|la|los|las)\s+)?[A-ZÁÉÍÓÚÜÑ]"))]
@@ -635,7 +636,7 @@ def procesar(origen, destino, tapa, ext):
             t = s.getvalue()
         else:
             if ext == ".vcf":  # tarjeta de contacto: nombre, empresa y dirección vienen con su etiqueta
-                t = re.sub(r"(?im)^(?:item\d+\.)?(FN|N|NICKNAME|ORG|ADR|BDAY|PHOTO|X-[\w-]+)([^:\n]*:)([^\r\n]+(?:\r?\n[ \t][^\r\n]*)*)",
+                t = re.sub(r"(?im)^(?:item\d+\.)?(FN|N|NICKNAME|ORG|ADR|BDAY|PHOTO|URL|IMPP|X-[\w-]+)([^:\n]*:)([^\r\n]+(?:\r?\n[ \t][^\r\n]*)*)",
                            lambda m: m[1] + m[2] + tapa.codigo({"ADR": "DIRECCION", "BDAY": "NACIMIENTO"}.get(m[1].upper(), "CLIENTE"), m[3]), t)
             t, avisos = de_texto(t, tapa), []
         destino.write_text(t, encoding="utf-8-sig" if ext == ".csv" else "utf-8", newline="")
@@ -711,7 +712,7 @@ def main():
             raise Problema("La copia no puede quedar encima del original. Usa otra carpeta.")
         hecho, avisos = procesar(a.archivo, destino, t, ext)
         if a.lista and t.vistos:
-            with open(a.salida / "NO-COMPARTIR-lista.csv", "w", encoding="utf-8-sig", newline="") as f:
+            with open(a.salida / ("NO-COMPARTIR-lista" + base[len("copia-tapada"):] + ".csv"), "w", encoding="utf-8-sig", newline="") as f:
                 w = csv.writer(f)
                 w.writerow(["Código", "Dato"])
                 w.writerows((c, "'" + v if v[:1] in "=+-@" else v) for (k, _), (c, v) in t.vistos.items() if k != "CLAVE")
