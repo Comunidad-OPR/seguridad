@@ -46,7 +46,8 @@ COLONIA = (r"(?:,?\s*(?i:int(?:erior)?\.?|depto\.?|local)\s*[\w-]{1,6})?"
 RELLENO = (r"(?:\s*\b(?:de|del|la|las|el|su|mi|es|son|n[uú]m(?:ero)?|no|folio|elector|votar|para|cic|ocr|idmex|manejo|conducir|chofer|tipo [a-e]|carro|coche|auto|"
            r"camioneta|veh[ií]culo|unidad|mexican[oa]|federal|estatal|circulaci[oó]n|nuev[ao]s?|vigente|oficial|con)\b\.?){0,5}"
            r"\s*(?:\((?:cic|ocr|idmex)\))?[\"']?\s*[:#=]?\s*[\"'(]?\s*(?:<<)?")
-PLACA = (r"(?!(?:PVC|PTR|MDF|LED) )(?:[A-Z]{3}[ -]?\d{3,4}(?:[ -]?[A-Z])?|[A-Z]{3}-\d{2}-\d{2}|\d{3}-?[A-Z]{3}|[A-Z]{2}[ -]?\d{4,5}|[A-Z]\d{2}-?[A-Z]{3}|\d{2}-[A-Z]{2}-\d{2}|[A-Z]{2} \d{2} \d{3})")
+PLACA = (r"(?!(?:PVC|PTR|MDF|LED|OSB) )(?:[A-Z]{3}[ -]\d{2}[ -]\d{2}|[A-Z]{3}[ -]?\d{3,4}(?:[ -]?[A-Z])?|\d{3}[ -]?(?!(?:cms|mts|pza|pzs|kgs)\b)[A-Z]{3}|[A-Z]{2}[ -]?\d{4,5}|"
+         r"[A-Z]\d{2}[ -]?[A-Z]{3}|\d{2}[ -][A-Z]{2}[ -]\d{2}|\d{3}-[A-Z]{2}-\d|\d{2}-[A-Z]{2}-\d[A-Z\d]|[A-Z]{2} \d{2} \d{3})")
 # Una columna de identificaciones se tapa entera. Solo en un inventario ("placas" y "precio") se exige la forma, porque ahí son cantidades.
 FORMAS = {"IDENTIFICACION": r"[A-Z]{0,4}-?\d{6,18}", "INE": r"(?:IDMEX)?\d(?:[ -]?\d){8,17}", "PASAPORTE": r"[A-Z]{0,3}-?\d{6,10}", "LICENCIA": r"[A-Z]{0,3}-?\d{6,12}", "PLACAS": PLACA}
 
@@ -92,8 +93,8 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
 # Lo que parece un dato pero no se puede asegurar: no se tapa, se avisa dónde está.
 DUDAS = [("posible nombre", re.compile(r"(?i)\b(?:cliente|nombre|paciente|destinatario|contacto|recibe|proveedor)\s*:\s*[^\W\d_]{2}")),
          ("posible teléfono", re.compile(r"(?<![\w.,$/-])\d{3}[ -]\d{2}[ -]?\d{2}(?![\w/-]|[.,]\d)|(?<![\w.,$/-])\d{2}(?:[ -]\d{2}){3}(?![\w/-]|[.,]\d)")),
-         ("posible identificación", re.compile(r"(?i)\b(?:ine|ife|idmex|credencial|identificaci[oó]n|pasaportes?|passport|placas?|licencia|lic\.)(?![a-z])[^\n]{0,40}?"
-                                              r"\b(?:[A-Z]{1,4}-?\d{3,}|[A-Z]{2,4}-\d{2,}|\d{3}-?[A-Z]{3}\b|\d(?:[ -]?\d){5,})")),
+         ("posible identificación", re.compile(r"(?i)\b(?:ine|ife|idmex|credencial|identificaci[oó]n|pasaportes?|passport|matr[ií]cula|placas?|licencia|lic\.)(?![a-z])[^\n]{0,40}?"
+                                              r"\b(?:[A-Z]{1,4}[ -]?\d{2,}|\d{2,3}[ -]?[A-Z]{2,3}\b|\d(?:[ -]?\d){5,})")),
          ("posible contraseña", re.compile(r"(?i)\b(?:contrase[ñn]as?|passwords?|clave de acceso|token de acceso)\b(?![^\n]{0,40}¦)")),
          ("posible dirección", re.compile(r"\b(?i:calle|avenida|av\.?|colonia|col\.|fraccionamiento)\s+(?:(?:de|del|la|los|las)\s+)?[A-ZÁÉÍÓÚÜÑ]"))]
 
@@ -407,7 +408,7 @@ class Tabla:
             t = self.tapa.tipo(f[a])
             dos = str(f[a]).rstrip().endswith(":")
             if t and (dos or es_etiqueta(f[a])) and not es_etiqueta(f[b]) and (
-                    dos or parece_dato(f[b]) or (t in FORMAS and re.search(r"\d", str(f[b]))) or (not cols and (self.etiqueta_en(i + 1, a) or (self.etiqueta_en(i - 1, a) and len(ll) == 2)))):
+                    dos or parece_dato(f[b]) or (t in FORMAS and (re.fullmatch(FORMAS[t], str(f[b]).strip(), re.I) if cols else re.search(r"\d", str(f[b])))) or (not cols and (self.etiqueta_en(i + 1, a) or (self.etiqueta_en(i - 1, a) and len(ll) == 2)))):
                 r[b] = t
         return r
 
