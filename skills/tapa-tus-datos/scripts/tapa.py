@@ -43,9 +43,10 @@ COLONIA = (r"(?:,?\s*(?i:int(?:erior)?\.?|depto\.?|local)\s*[\w-]{1,6})?"
            r"(?:,?\s*(?i:col\.?|colonia|fracc\.?|fraccionamiento|barrio)\s+[^\n,;.\[]{2,40})")
 # El orden importa: primero lo más específico. (nombre, patrón, comprobación, grupo que se tapa)
 # Palabras que suelen ir entre la etiqueta y el número: "placas del carro: ...", "INE con folio ...".
-RELLENO = (r"(?:\s*\b(?:de|del|la|el|su|mi|es|son|n[uú]m(?:ero)?|no|folio|elector|votar|para|cic|ocr|idmex|manejo|conducir|carro|coche|auto|camioneta|"
-           r"veh[ií]culo|unidad|mexican[oa]|federal|estatal|con)\b\.?){0,5}\s*(?:\((?:cic|ocr|idmex)\))?\s*[:#=]?\s*(?:<<)?")
-PLACA = (r"(?:[A-Z]{3}[ -]?\d{3,4}(?:[ -]?[A-Z])?|[A-Z]{3}-\d{2}-\d{2}|\d{3}[ -]?[A-Z]{3}|[A-Z]{2}[ -]?\d{4,5}|[A-Z]\d{2}-?[A-Z]{3}|\d{2}-[A-Z]{2}-\d{2}|[A-Z]{2} \d{2} \d{3})")
+RELLENO = (r"(?:\s*\b(?:de|del|la|las|el|su|mi|es|son|n[uú]m(?:ero)?|no|folio|elector|votar|para|cic|ocr|idmex|manejo|conducir|chofer|tipo [a-e]|carro|coche|auto|"
+           r"camioneta|veh[ií]culo|unidad|mexican[oa]|federal|estatal|circulaci[oó]n|nuev[ao]s?|vigente|oficial|con)\b\.?){0,5}"
+           r"\s*(?:\((?:cic|ocr|idmex)\))?[\"']?\s*[:#=]?\s*[\"'(]?\s*(?:<<)?")
+PLACA = (r"(?!(?:PVC|PTR|MDF|LED) )(?:[A-Z]{3}[ -]?\d{3,4}(?:[ -]?[A-Z])?|[A-Z]{3}-\d{2}-\d{2}|\d{3}-?[A-Z]{3}|[A-Z]{2}[ -]?\d{4,5}|[A-Z]\d{2}-?[A-Z]{3}|\d{2}-[A-Z]{2}-\d{2}|[A-Z]{2} \d{2} \d{3})")
 # Una columna de identificaciones se tapa entera. Solo en un inventario ("placas" y "precio") se exige la forma, porque ahí son cantidades.
 FORMAS = {"IDENTIFICACION": r"[A-Z]{0,4}-?\d{6,18}", "INE": r"(?:IDMEX)?\d(?:[ -]?\d){8,17}", "PASAPORTE": r"[A-Z]{0,3}-?\d{6,10}", "LICENCIA": r"[A-Z]{0,3}-?\d{6,12}", "PLACAS": PLACA}
 
@@ -66,7 +67,7 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
               r"\b(?:\s+(?:es|de\s+\w+\s+es))?\s*[:=]?\s*[\"']?((?=[^\s\"',;]*[\d!@#$%&*_])[^\s\"',;\[]{3,})", None, 1),
     ("INE", rf"(?i)\b(?:ine|ife|credencial|idmex|ocr|cic)(?![a-z]){RELLENO}(\d(?:[ -]?\d){{8,17}}(?:<<\d+)?)(?!\d)", None, 1),
     ("PASAPORTE", rf"(?i)\bpasaportes?\b{RELLENO}([A-Z]{{0,3}}-?\d{{6,10}})(?![\w-])", None, 1),
-    ("LICENCIA", rf"(?i)\blicencia\b{RELLENO}([A-Z]{{0,4}}-?\d{{6,12}})(?![\w-])", None, 1),
+    ("LICENCIA", rf"(?i)\b(?:licencia\b|lic\.){RELLENO}([A-Z]{{0,4}}-?\d{{6,12}})(?![\w-])", None, 1),
     ("PLACAS", rf"(?i)\bplacas?\b{RELLENO}({PLACA})(?![\w-])", None, 1),
     ("CORREO", r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+", None, 0),
     ("CURP", rf"(?i)\b[A-Z]{{4}}{FECHA6}[HMX][A-Z]{{5}}[A-Z\d]\d\b", None, 0),
@@ -91,7 +92,8 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
 # Lo que parece un dato pero no se puede asegurar: no se tapa, se avisa dónde está.
 DUDAS = [("posible nombre", re.compile(r"(?i)\b(?:cliente|nombre|paciente|destinatario|contacto|recibe|proveedor)\s*:\s*[^\W\d_]{2}")),
          ("posible teléfono", re.compile(r"(?<![\w.,$/-])\d{3}[ -]\d{2}[ -]?\d{2}(?![\w/-]|[.,]\d)|(?<![\w.,$/-])\d{2}(?:[ -]\d{2}){3}(?![\w/-]|[.,]\d)")),
-         ("posible identificación", re.compile(r"(?i)\b(?:ine|ife|idmex|pasaportes?|licencia de (?:manejo|conducir))(?![a-z])[^\n\[¦]{0,30}?(?:\d[ -]?){6,}")),
+         ("posible identificación", re.compile(r"(?i)\b(?:ine|ife|idmex|credencial|identificaci[oó]n|pasaportes?|passport|placas?|licencia|lic\.)(?![a-z])[^\n]{0,40}?"
+                                              r"\b(?:[A-Z]{1,4}-?\d{3,}|[A-Z]{2,4}-\d{2,}|\d{3}-?[A-Z]{3}\b|\d(?:[ -]?\d){5,})")),
          ("posible contraseña", re.compile(r"(?i)\b(?:contrase[ñn]as?|passwords?|clave de acceso|token de acceso)\b(?![^\n]{0,40}¦)")),
          ("posible dirección", re.compile(r"\b(?i:calle|avenida|av\.?|colonia|col\.|fraccionamiento)\s+(?:(?:de|del|la|los|las)\s+)?[A-ZÁÉÍÓÚÜÑ]"))]
 
@@ -101,8 +103,8 @@ COLUMNAS = {
     "DIRECCION": r"\b(direccion(es)?|domicilios?|calles?|colonia|ubicacion|entregar en|lugar de entrega|address|street)\b",
     "CUENTA": r"\b(clabe|cuentas?|tarjetas?|iban)\b", "CLAVE": r"\b(contrasenas?|passwords?|clave de acceso|nip|pin|token)\b",
     "NACIMIENTO": r"\b(nacimiento|cumpleanos)\b",
-    "INE": r"\b(ine|ife|credencial(es)?|idmex|ocr|cic)\b", "PASAPORTE": r"\bpasaportes?\b", "LICENCIA": r"\blicencias? de (conducir|manejo)\b|\b(no|num|numero)( de)? licencia\b|^licencia$",
-    "PLACAS": r"\bplacas?\b", "IDENTIFICACION": r"\bidentificacion(es)?\b", "SEGURO SOCIAL": r"\b(nss|imss|seguro social)\b",
+    "INE": r"\b(ine|ife|credencial(es)?|idmex|ocr|cic)\b", "PASAPORTE": r"\b(pasaportes?|passport)\b", "LICENCIA": r"^(?!.*\b(tipo|vigencia|vence)\b).*\blicencias?\b",
+    "PLACAS": r"\bplacas?\b", "IDENTIFICACION": r"\b(identificacion(es)?|matricula)\b", "SEGURO SOCIAL": r"\b(nss|imss|seguro social)\b",
 }
 APELLIDO = r"\b(apellidos?|last name|surname)\b"
 PROVEEDOR = r"\b(proveedor(es)?|supplier|vendor)\b"
@@ -116,7 +118,7 @@ NO_NOMBRE = (r"\b(productos?|id|numero|num|no|tipo|articulos?|archivo|clave|codi
              r"notas?|observaciones|observacion|comentarios?|servicio|platillo|sucursal|proyecto|curso|campana|marca|modelo|hoja)\b")
 # Columnas donde una palabra suelta casi nunca es una persona ("Rosa", "Guadalupe").
 SUAVES = r"\b(productos?|articulos?|platillos?|sabor|color|marca|modelo|categoria|ciudad|municipio|estado|sucursal|pais|zona|material|talla)\b"
-INVENTARIO = r"\b(precio|existencias?|sku|stock|costo|unidad|inventario|piezas|codigo de barras)\b"
+INVENTARIO = r"\b(precio|existencias?|sku|stock|costo|unidad|inventario|piezas|codigo de barras|precios|cantidad(es)?|unidades|material|medidas?)\b"
 CONECTAN = {"de", "del", "la", "las", "los", "el", "y", "a", "o", "en", "e", "con", "por", "para", "of", "the"}
 ETIQUETAS = CONECTAN | set("""cliente clientes clienta clientas nombre nombres paciente pacientes alumno alumna alumnos socio socios contacto contactos empleado empleados
 comprador receptor razon social titular persona personas destinatario destinataria remitente quien recibe recibio atendio atiende entregado beneficiario responsable huesped
@@ -125,7 +127,7 @@ proveedor proveedores apellido apellidos paterno materno completo completa princ
 electronico email mail rfc curp direccion domicilio calle colonia cp codigo postal ciudad municipio estado pais numero num no exterior interior ext int
 cuenta clabe tarjeta contrasena password nacimiento cumpleanos edad sexo nss producto productos articulo servicio descripcion concepto cantidad precio unitario costo total subtotal
 importe monto iva fecha hora dia mes ano folio id clave nota notas observaciones comentarios estatus status entrega pago saldo unidad piezas compras ventas pedido
-factura sucursal zona tipo categoria marca modelo sku existencia existencias stock name customer client phone address first last full date
+factura sucursal ine ife placas placa pasaporte passport licencia credencial identificacion matricula conducir manejo chofer zona tipo categoria marca modelo sku existencia existencias stock name customer client phone address first last full date
 enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre""".split())
 TITULOS = {"sr", "sra", "srta", "don", "dona", "dr", "dra", "lic", "ing", "arq", "profe", "prof", "c", "senor", "senora", "familia", "mtro", "mtra"}
 PALABRA = re.compile(r"[^\W_]+")
@@ -319,12 +321,15 @@ class Tapador:
         if tipo in FORMAS:
             s = str(int(v) if isinstance(v, float) and v.is_integer() else v).strip()
             cifras = re.search(r"\d", s)
+            cantidad = re.fullmatch(r"\$?\s*(?:\d{1,4}(?:[.,]\d+)?|[\d.,]+(?:\s*[x×]\s*[\d.,]+)+)\s*(?:mm|cms?|mts?|m|kgs?|pzas?|pzs|piezas)?\.?", s, re.I)
+            if cantidad:
+                return v
             if not cifras or (self.inventario and not re.fullmatch(FORMAS[tipo], s.strip("<"), re.I)):
                 if cifras:
                     self.duda("posible identificación")
                 return self.texto(v, suave) if isinstance(v, str) else v
         if tipo:
-            if llano(v) in self.dejar or not llano(v) or re.match(r"(?:no|sin|n a|na|pendiente|ningun[oa])\b(?! \d)", llano(v)) and len(llano(v)) < 20:
+            if llano(v) in self.dejar or not llano(v) or not (tipo in FORMAS and re.search(r"\d", str(v))) and re.match(r"(?:no|sin|n a|na|pendiente|ningun[oa])\b(?! \d)", llano(v)) and len(llano(v)) < 20:
                 return v
             if tipo in ("CLIENTE", "PROVEEDOR"):
                 p = palabras(sin_cola(v, True)) or palabras(v)
@@ -402,7 +407,7 @@ class Tabla:
             t = self.tapa.tipo(f[a])
             dos = str(f[a]).rstrip().endswith(":")
             if t and (dos or es_etiqueta(f[a])) and not es_etiqueta(f[b]) and (
-                    dos or parece_dato(f[b]) or (not cols and (self.etiqueta_en(i + 1, a) or (self.etiqueta_en(i - 1, a) and len(ll) == 2)))):
+                    dos or parece_dato(f[b]) or (t in FORMAS and re.search(r"\d", str(f[b]))) or (not cols and (self.etiqueta_en(i + 1, a) or (self.etiqueta_en(i - 1, a) and len(ll) == 2)))):
                 r[b] = t
         return r
 
@@ -455,7 +460,8 @@ class Tabla:
             return forma[j]
         t = cols.get(j) or (self.extra.get(j) if titulos.get(j) not in self.tapa.dejar_columnas else None)
         if letra(j).lower() in self.tapa.tapar_columnas:
-            return (t or "CLIENTE").rstrip("*")
+            t = (t or "CLIENTE").rstrip("*")
+            return "DATO" if t in FORMAS else t
         if j in self.fuera or letra(j).lower() in self.tapa.dejar_columnas:
             return None
         if t and t.endswith("*"):
