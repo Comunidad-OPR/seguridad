@@ -9,7 +9,7 @@
 
 Lo que se comparte ya no regresa, y lo que se instala o se paga con prisa después cuesta trabajo quitarlo. Este plugin revisa antes: un archivo que vas a mandar, una skill que te bajaste o un bot que te quieren vender.
 
-Un **plugin** es un paquete: lo instalas una vez y te llegan sus 3 skills y sus 2 agentes juntos. Trae 2 programas que buscan y tapan datos. No se conectan a internet.
+Un **plugin** es un paquete: lo instalas una vez y te llegan sus 3 skills y sus 2 agentes juntos. Trae 2 programas: uno tapa datos y otro revisa lo que te bajaste. No se conectan a internet.
 
 ## Las 3 skills
 
@@ -47,7 +47,7 @@ Usa el agente revisor con esta cotización, y compárala con mi lista de precios
 
 1. [Descarga el ZIP](https://github.com/Comunidad-OPR/seguridad/releases/latest/download/opr-seguridad.zip) y no lo descomprimas.
 2. Entra a [claude.ai](https://claude.ai) desde tu computadora. En **Settings > Capabilities**, prende **Code execution and file creation** (en algunas cuentas se llama **Create and edit files**).
-3. Abre **Plugins > Add > Upload plugin** y sube el ZIP. Escribe `/` para ver lo que llegó.
+3. Abre **Plugins > Add > Upload plugin** y sube el ZIP. Si tu menú dice **Customize**, entra ahí a **Plugins**. Escribe `/` para ver lo que llegó.
 
 Luego abre un chat, sube tus archivos y pide lo que necesitas, por ejemplo:
 

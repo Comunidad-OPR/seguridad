@@ -57,6 +57,10 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
     ("CLAVE", rf"(?i)\bclave\s+es\s+{NO_CLAVE}([^\s\"',;.]{{3,}})(?=\s*(?:[.,;\n]|$))", None, 1),
     ("CLAVE", r"(?i)(?<!\[)\b(?:contraseña|contrasena|password|passwd|pwd|clave de acceso|clave|nip|pin|token|api[ _-]?key|cvv|cvc)"
               r"\b(?:\s+(?:es|de\s+\w+\s+es))?\s*[:=]?\s*[\"']?((?=[^\s\"',;]*[\d!@#$%&*_])[^\s\"',;\[]{3,})", None, 1),
+    ("INE", r"(?i)\b(?:ine|ife|credencial(?:\s+(?:de\s+elector|para\s+votar))?|idmex|ocr|cic)\b\s*(?:n[uú]m(?:ero)?\.?|no\.?)?\s*[:#=]?\s*(?:<<)?(\d{9,18})(?!\d)", None, 1),
+    ("PASAPORTE", r"(?i)\bpasaporte\b\s*(?:n[uú]m(?:ero)?\.?|no\.?)?\s*[:#=]?\s*([A-Z]?\d{8,10}|[A-Z]{1,3}\d{6,8})(?![\w-])", None, 1),
+    ("LICENCIA", r"(?i)\blicencia(?:\s+de\s+(?:conducir|manejo))?\s*(?:n[uú]m(?:ero)?\.?|no\.?|#|:)\s*:?\s*((?=[A-Z-]*\d)[A-Z\d-]{6,15})(?![\w-])", None, 1),
+    ("PLACAS", r"(?i)\bplacas?\b\s*(?:n[uú]m(?:ero)?\.?|no\.?)?\s*[:#=]?\s*((?=[A-Z-]*\d)[A-Z\d]{2,3}(?:-?[A-Z\d]{1,4}){1,2})(?![\w-])", None, 1),
     ("CORREO", r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+", None, 0),
     ("CURP", rf"(?i)\b[A-Z]{{4}}{FECHA6}[HMX][A-Z]{{5}}[A-Z\d]\d\b", None, 0),
     ("CLAVE DE ELECTOR", r"(?i)\b[A-Z]{6}\d{8}[HM]\d{3}\b", None, 0),
@@ -88,7 +92,9 @@ COLUMNAS = {
     "RFC": r"\brfc\b", "CURP": r"\bcurp\b",
     "DIRECCION": r"\b(direccion(es)?|domicilios?|calles?|colonia|ubicacion|entregar en|lugar de entrega|address|street)\b",
     "CUENTA": r"\b(clabe|cuentas?|tarjetas?|iban)\b", "CLAVE": r"\b(contrasenas?|passwords?|clave de acceso|nip|pin|token)\b",
-    "NACIMIENTO": r"\b(nacimiento|cumpleanos)\b", "SEGURO SOCIAL": r"\b(nss|imss|seguro social)\b",
+    "NACIMIENTO": r"\b(nacimiento|cumpleanos)\b",
+    "INE": r"\b(ine|ife|credencial(es)?|idmex|ocr|cic)\b", "PASAPORTE": r"\bpasaportes?\b", "LICENCIA": r"\blicencias? de (conducir|manejo)\b|\bno( de)? licencia\b|^licencia$",
+    "PLACAS": r"\bplacas?\b", "SEGURO SOCIAL": r"\b(nss|imss|seguro social)\b",
 }
 APELLIDO = r"\b(apellidos?|last name|surname)\b"
 PROVEEDOR = r"\b(proveedor(es)?|supplier|vendor)\b"

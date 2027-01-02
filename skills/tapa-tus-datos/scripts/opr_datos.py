@@ -253,5 +253,9 @@ def correr(principal):
         error = f"No encontré el archivo {e.filename}."
     except Problema as e:
         error = str(e)
+    except ValueError as e:
+        if "isoformat" not in str(e):
+            raise
+        error = "Esa fecha no se entiende. Escríbela así: 2026-12-31."
     print(json.dumps({"error": error}, ensure_ascii=False))
     return 1

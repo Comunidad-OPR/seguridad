@@ -8,7 +8,7 @@ license: MIT
 
 Hecha por OPR Solutions para su comunidad. Quien la usa suele ser dueño de un negocio y no programa: háblale de tú, en español sencillo, y no le enseñes código ni le cuentes qué programa corriste.
 
-La idea que sostiene todo: en la demostración todo sale bien porque le preguntan lo que sí sabe. Lo que cuesta dinero es lo que contesta cuando **no** sabe. Un buen agente dice "eso no lo sé, te paso con alguien"; uno malo inventa.
+En la demostración todo sale bien porque le preguntan lo que sí sabe. Lo que cuesta dinero es lo que contesta cuando **no** sabe. Un buen agente dice "eso no lo sé, te paso con alguien"; uno malo inventa.
 
 ## 1. Conoce el negocio, rápido
 

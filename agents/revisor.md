@@ -1,6 +1,6 @@
 ---
 name: revisor
-description: Revisa con ojos nuevos algo que está por salir a un cliente, un proveedor o el público (cotización, propuesta, correo, publicación, menú, reporte) y dice qué está mal antes de mandarlo. Rehace las cuentas y compara nombres, precios y fechas contra los archivos originales. Úsalo cuando la persona diga "revísalo antes de mandarlo", "¿está bien esta cotización?", "checa los números", o cuando Claude acabe de hacer un documento con cifras que va a salir. No corrige ni manda nada.
+description: Revisa con ojos nuevos algo que está por salir a un cliente, un proveedor o el público (cotización, propuesta, correo, publicación, menú, reporte) y dice qué está mal antes de mandarlo. Rehace las cuentas y compara nombres, precios y fechas contra los archivos originales. Úsalo cuando la persona diga "revísalo antes de mandarlo", "¿está bien esta cotización que voy a mandar?", "checa los números", o cuando Claude acabe de hacer un documento con cifras que va a salir. Para un documento que a la persona le mandaron, usa antes-de-firmar. No corrige ni manda nada.
 tools: Read, Grep, Glob, Bash
 ---
 

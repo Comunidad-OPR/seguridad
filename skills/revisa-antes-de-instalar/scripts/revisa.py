@@ -21,6 +21,7 @@ COMPRIMIDO = {".zip", ".tar", ".gz", ".tgz", ".7z", ".rar", ".bz2", ".xz", ".ski
 
 # (gravedad, qué es, patrón, dónde aplica: "todo", "codigo" o "texto")
 REGLAS = [
+    ("alta", "Un comando que corre solo al abrir la skill, antes de que la IA lea nada", r"(?m)(^|(?<=\s))!`[^`\n]+`|^\s*```!", "texto"),
     ("alta", "Baja algo de internet y lo ejecuta", r"(curl|wget|irm|iwr)\b[^\n|;]*\|\s*(sudo\s+)?((ba|z)?sh|iex|python3?|node)\b", "todo"),
     ("alta", "Toca llaves o contraseñas guardadas en tu computadora",
      r"(?<!\w)\.ssh/|\bid_rsa\b|\bid_ed25519\b|(?<!\w)\.aws/|\.netrc|\.kube/config|security\s+find-(generic|internet)-password|login\.keychain|"
@@ -110,6 +111,18 @@ def escondidos(texto):
     return n
 
 
+def campos(cabecera):
+    """Los campos del encabezado, también los escritos en varios renglones (listas y bloques > o |)."""
+    d, ultimo = {}, None
+    for renglon in cabecera.split("\n"):
+        if m := re.match(r"([\w-]+):[ \t]*(.*)$", renglon):
+            ultimo = m[1]
+            d[ultimo] = "" if re.fullmatch(r"[>|][+-]?", m[2].strip()) else m[2].strip()
+        elif ultimo and renglon[:1] in (" ", "\t", "-") and renglon.strip():
+            d[ultimo] = f"{d[ultimo]} {renglon.strip().removeprefix('- ')}".strip()
+    return d
+
+
 def limpio(s):
     return "".join(c if unicodedata.category(c)[0] != "C" else "·" for c in s).strip()[:160]
 
@@ -136,7 +149,7 @@ def revisar(ruta):
             no_leidos.append(limpio(n))
             continue
         try:
-            t = crudo.decode("utf-8")
+            t = crudo.decode("utf-8").replace("\r\n", "\n").removeprefix("\ufeff")
         except UnicodeDecodeError:
             if ext not in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".ttf", ".otf", ".woff", ".woff2",
                            ".xlsx", ".docx", ".pptx", ".mp3", ".mp4", ".wav"}:
@@ -170,7 +183,7 @@ def revisar(ruta):
         enlaces |= {u.lower() for u in re.findall(r"https?://([\w.-]+\.[a-zA-Z]{2,})", t)}
         if base == "skill.md":
             m = re.match(r"\s*---\n(.*?)\n---", t, re.S)
-            d = dict(re.findall(r"^([\w-]+):[ \t]*(.*)$", m[1], re.M)) if m else {}
+            d = campos(m[1]) if m else {}
             skills.append({"archivo": limpio(n), "nombre": limpio(d.get("name", "")), "dice_que_hace": limpio(d.get("description", ""))})
             if not d.get("name") or not d.get("description"):
                 ocurre("baja", "Le falta nombre o descripción, así que quizá no se pueda subir")

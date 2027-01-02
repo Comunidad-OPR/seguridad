@@ -8,7 +8,7 @@ license: MIT
 
 Hecha por OPR Solutions para su comunidad. Quien la usa suele ser dueño de un negocio y no programa: háblale de tú, en español sencillo, y no le enseñes código ni le cuentes qué programa corriste.
 
-La idea que sostiene todo: una skill son instrucciones que la IA va a seguir y programas que va a correr con los archivos de la persona. Se revisa como a alguien que va a entrar a trabajar al negocio: qué va a hacer, qué va a tocar y a quién le va a contar.
+Una skill son instrucciones que la IA va a seguir y programas que va a correr con los archivos de la persona. Se revisa como a alguien que va a entrar a trabajar al negocio: qué va a hacer, qué va a tocar y a quién le va a contar.
 
 ## 1. Consigue el archivo, sin abrirlo
 
