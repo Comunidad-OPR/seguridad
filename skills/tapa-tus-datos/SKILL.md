@@ -40,7 +40,7 @@ En tablas, el programa se guía por el título de la columna (cliente, proveedor
 
 Lee la respuesta del programa antes de contestar:
 
-- `por_revisar`: lo que parece un nombre, un teléfono, una dirección o una contraseña y no se tapó porque no era seguro, con su renglón o su columna. Ve a cada lugar **en la copia** y decide. Si sí es un dato, vuelve a correr con `--nombre` o `--tapar-columna`.
+- `por_revisar`: lo que parece un nombre, un teléfono, una dirección, una contraseña o una identificación y no se tapó porque no era seguro, con su renglón o su columna. Ve a cada lugar **en la copia** y decide. Si sí es un dato, vuelve a correr con `--nombre` o `--tapar-columna`.
 - `avisos`: columnas que quedaron con texto, tablas sin títulos y lo que no se pudo leer. Pásaselos a la persona con tus palabras, sin saltarte ninguno.
 
 Que `por_revisar` venga vacío no significa que ya no quede nada. Abre **la copia**, no el original, y busca lo que se haya escapado: nombres sueltos en las notas, apodos, razones sociales, números de expediente, placas, nombres de hojas. Si encuentras algo, vuelve a correr sobre el original con esa opción. No escribas en el chat el dato que se escapó; di en qué renglón está.

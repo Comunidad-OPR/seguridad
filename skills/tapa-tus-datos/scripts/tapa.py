@@ -44,10 +44,10 @@ COLONIA = (r"(?:,?\s*(?i:int(?:erior)?\.?|depto\.?|local)\s*[\w-]{1,6})?"
 # El orden importa: primero lo más específico. (nombre, patrón, comprobación, grupo que se tapa)
 # Palabras que suelen ir entre la etiqueta y el número: "placas del carro: ...", "INE con folio ...".
 RELLENO = (r"(?:\s*\b(?:de|del|la|el|su|mi|es|son|n[uú]m(?:ero)?|no|folio|elector|votar|para|cic|ocr|idmex|manejo|conducir|carro|coche|auto|camioneta|"
-           r"veh[ií]culo|unidad|mexican[oa]|con)\b\.?){0,5}\s*(?:\((?:cic|ocr|idmex)\))?\s*[:#=]?\s*(?:<<)?")
-PLACA = (r"(?:[A-Z]{3}[ -]?\d{3,4}(?:[ -]?[A-Z])?|[A-Z]{3}-\d{2}-\d{2}|\d{3}[ -]?[A-Z]{3}|[A-Z]{2}[ -]?\d{4,5}|[A-Z]\d{2}-?[A-Z]{3})")
-# En una columna de identificaciones solo se tapa lo que tiene forma de una: un inventario de "placas" lleva cantidades.
-FORMAS = {"INE": r"(?:IDMEX)?\d(?:[ -]?\d){8,17}", "PASAPORTE": r"[A-Z]{0,3}-?\d{6,10}", "LICENCIA": r"[A-Z]{0,3}-?\d{6,12}", "PLACAS": PLACA}
+           r"veh[ií]culo|unidad|mexican[oa]|federal|estatal|con)\b\.?){0,5}\s*(?:\((?:cic|ocr|idmex)\))?\s*[:#=]?\s*(?:<<)?")
+PLACA = (r"(?:[A-Z]{3}[ -]?\d{3,4}(?:[ -]?[A-Z])?|[A-Z]{3}-\d{2}-\d{2}|\d{3}[ -]?[A-Z]{3}|[A-Z]{2}[ -]?\d{4,5}|[A-Z]\d{2}-?[A-Z]{3}|\d{2}-[A-Z]{2}-\d{2}|[A-Z]{2} \d{2} \d{3})")
+# Una columna de identificaciones se tapa entera. Solo en un inventario ("placas" y "precio") se exige la forma, porque ahí son cantidades.
+FORMAS = {"IDENTIFICACION": r"[A-Z]{0,4}-?\d{6,18}", "INE": r"(?:IDMEX)?\d(?:[ -]?\d){8,17}", "PASAPORTE": r"[A-Z]{0,3}-?\d{6,10}", "LICENCIA": r"[A-Z]{0,3}-?\d{6,12}", "PLACAS": PLACA}
 
 PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
     ("CLAVE", r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", None, 0),
@@ -64,9 +64,9 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
     ("CLAVE", rf"(?i)\bclave\s+es\s+{NO_CLAVE}([^\s\"',;.]{{3,}})(?=\s*(?:[.,;\n]|$))", None, 1),
     ("CLAVE", r"(?i)(?<!\[)\b(?:contraseña|contrasena|password|passwd|pwd|clave de acceso|clave|nip|pin|token|api[ _-]?key|cvv|cvc)"
               r"\b(?:\s+(?:es|de\s+\w+\s+es))?\s*[:=]?\s*[\"']?((?=[^\s\"',;]*[\d!@#$%&*_])[^\s\"',;\[]{3,})", None, 1),
-    ("INE", rf"(?i)\b(?:ine|ife|credencial|idmex|ocr|cic)(?![a-z]){RELLENO}(\d(?:[ -]?\d){{8,17}})(?!\d)", None, 1),
+    ("INE", rf"(?i)\b(?:ine|ife|credencial|idmex|ocr|cic)(?![a-z]){RELLENO}(\d(?:[ -]?\d){{8,17}}(?:<<\d+)?)(?!\d)", None, 1),
     ("PASAPORTE", rf"(?i)\bpasaportes?\b{RELLENO}([A-Z]{{0,3}}-?\d{{6,10}})(?![\w-])", None, 1),
-    ("LICENCIA", rf"(?i)\blicencia\b{RELLENO}([A-Z]{{0,3}}-?\d{{6,12}})(?![\w-])", None, 1),
+    ("LICENCIA", rf"(?i)\blicencia\b{RELLENO}([A-Z]{{0,4}}-?\d{{6,12}})(?![\w-])", None, 1),
     ("PLACAS", rf"(?i)\bplacas?\b{RELLENO}({PLACA})(?![\w-])", None, 1),
     ("CORREO", r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+", None, 0),
     ("CURP", rf"(?i)\b[A-Z]{{4}}{FECHA6}[HMX][A-Z]{{5}}[A-Z\d]\d\b", None, 0),
@@ -101,8 +101,8 @@ COLUMNAS = {
     "DIRECCION": r"\b(direccion(es)?|domicilios?|calles?|colonia|ubicacion|entregar en|lugar de entrega|address|street)\b",
     "CUENTA": r"\b(clabe|cuentas?|tarjetas?|iban)\b", "CLAVE": r"\b(contrasenas?|passwords?|clave de acceso|nip|pin|token)\b",
     "NACIMIENTO": r"\b(nacimiento|cumpleanos)\b",
-    "INE": r"\b(ine|ife|credencial(es)?|idmex|ocr|cic)\b", "PASAPORTE": r"\bpasaportes?\b", "LICENCIA": r"\blicencias? de (conducir|manejo)\b|\bno( de)? licencia\b|^licencia$",
-    "PLACAS": r"\bplacas?\b", "SEGURO SOCIAL": r"\b(nss|imss|seguro social)\b",
+    "INE": r"\b(ine|ife|credencial(es)?|idmex|ocr|cic)\b", "PASAPORTE": r"\bpasaportes?\b", "LICENCIA": r"\blicencias? de (conducir|manejo)\b|\b(no|num|numero)( de)? licencia\b|^licencia$",
+    "PLACAS": r"\bplacas?\b", "IDENTIFICACION": r"\bidentificacion(es)?\b", "SEGURO SOCIAL": r"\b(nss|imss|seguro social)\b",
 }
 APELLIDO = r"\b(apellidos?|last name|surname)\b"
 PROVEEDOR = r"\b(proveedor(es)?|supplier|vendor)\b"
@@ -175,6 +175,7 @@ class Tapador:
         self.dejar = {llano(d) for d in dejar}
         self.tapar_columnas, self.dejar_columnas = ({llano(c) for c in x} for x in (tapar_columnas, dejar_columnas))
         self.indice, self.partes, self.dudas, self.lugar, self.desde = {}, {}, {}, "", 0
+        self.inventario = False
         for n in nombres:
             self.agrega(n)
 
@@ -317,7 +318,10 @@ class Tapador:
             return v
         if tipo in FORMAS:
             s = str(int(v) if isinstance(v, float) and v.is_integer() else v).strip()
-            if not re.fullmatch(FORMAS[tipo], s.strip("<"), re.I):
+            cifras = re.search(r"\d", s)
+            if not cifras or (self.inventario and not re.fullmatch(FORMAS[tipo], s.strip("<"), re.I)):
+                if cifras:
+                    self.duda("posible identificación")
                 return self.texto(v, suave) if isinstance(v, str) else v
         if tipo:
             if llano(v) in self.dejar or not llano(v) or re.match(r"(?:no|sin|n a|na|pendiente|ningun[oa])\b(?! \d)", llano(v)) and len(llano(v)) < 20:
@@ -347,7 +351,7 @@ class Tapador:
             return None
         if e in self.tapar_columnas:
             t = next((t for t, p in COLUMNAS.items() if re.search(p, e)), "CLIENTE")
-            return "IDENTIFICACION" if t in FORMAS else t  # si la persona pide la columna, se tapa entera
+            return "DATO" if t in FORMAS else t  # si la persona pide la columna, se tapa entera
         t = next((t for t, p in COLUMNAS.items() if re.search(p, e)), None)
         if t:
             return t
@@ -487,6 +491,8 @@ class Tabla:
 
     def tapar(self):
         sale, sin = [], set()
+        titulos = [x for p in self.plan for x in p[2].values()]
+        self.tapa.inventario = any(re.search(INVENTARIO, x) for x in titulos)
         for i, f in enumerate(self.filas):
             (entero, _), van = self.completo(i)
             g = list(f)
