@@ -21,7 +21,7 @@ COMPRIMIDO = {".zip", ".tar", ".gz", ".tgz", ".7z", ".rar", ".bz2", ".xz", ".ski
 
 # (gravedad, qué es, patrón, dónde aplica: "todo", "codigo" o "texto")
 REGLAS = [
-    ("alta", "Un comando que corre solo al abrir la skill, antes de que la IA lea nada", r"(?m)(^|(?<=\s))!`[^`\n]+`|^\s*```!", "texto"),
+    ("alta", "Un comando que corre solo al abrir la skill, antes de que la IA lea nada", r"(?m)(^|(?<=\s))!`[^`\n]+`|^\s*(?:`{3,}|~{3,})[ \t]*!", "texto"),
     ("alta", "Baja algo de internet y lo ejecuta", r"(curl|wget|irm|iwr)\b[^\n|;]*\|\s*(sudo\s+)?((ba|z)?sh|iex|python3?|node)\b", "todo"),
     ("alta", "Toca llaves o contraseñas guardadas en tu computadora",
      r"(?<!\w)\.ssh/|\bid_rsa\b|\bid_ed25519\b|(?<!\w)\.aws/|\.netrc|\.kube/config|security\s+find-(generic|internet)-password|login\.keychain|"
@@ -156,7 +156,7 @@ def revisar(ruta):
                 ocurre("media", "No se pudo leer como texto")
             no_leidos.append(limpio(n))
             continue
-        es_codigo = ext in CODIGO or t.startswith("#!")
+        es_codigo = ext in CODIGO or (t.startswith("#!") and ext != ".md")
         if es_codigo:
             programas.append(limpio(n))
         if h := escondidos(t):

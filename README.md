@@ -25,7 +25,7 @@ Una skill es una tarea que la IA ya sabe hacer bien. Las usas en el chat de Clau
 
 <picture><source media="(max-width: 600px)" srcset="arte/seguridad-agentes-cel.webp"><img src="arte/seguridad-agentes.webp" width="100%" alt="Guardian encontró una contraseña y dice que no mandes la carpeta todavía. Revisor encontró que estás cobrando 200 pesos de más."></picture>
 
-Un agente trabaja sobre una carpeta completa, usa varias skills y te deja el resultado en un archivo. Tú lo revisas, porque ninguno manda mensajes, compra ni borra.
+Un agente revisa una carpeta o un documento completo y te entrega lo que encontró. Tú lo revisas, porque ninguno manda mensajes, compra ni borra.
 
 **[guardian](agents/guardian.md).** Revisa una carpeta antes de que la compartas: contraseñas, datos personales, hojas ocultas. Si quieres, te prepara una copia aparte sin lo que encontró.
 

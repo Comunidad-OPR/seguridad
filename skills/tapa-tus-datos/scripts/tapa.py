@@ -42,6 +42,13 @@ NUMERO = r"(?:,?\s*(?:#|(?i:no\.?|n[uú]m\.?|n[uú]mero)(?=[\s\d]))?\s*\d{1,5}(?
 COLONIA = (r"(?:,?\s*(?i:int(?:erior)?\.?|depto\.?|local)\s*[\w-]{1,6})?"
            r"(?:,?\s*(?i:col\.?|colonia|fracc\.?|fraccionamiento|barrio)\s+[^\n,;.\[]{2,40})")
 # El orden importa: primero lo más específico. (nombre, patrón, comprobación, grupo que se tapa)
+# Palabras que suelen ir entre la etiqueta y el número: "placas del carro: ...", "INE con folio ...".
+RELLENO = (r"(?:\s*\b(?:de|del|la|el|su|mi|es|son|n[uú]m(?:ero)?|no|folio|elector|votar|para|cic|ocr|idmex|manejo|conducir|carro|coche|auto|camioneta|"
+           r"veh[ií]culo|unidad|mexican[oa]|con)\b\.?){0,5}\s*(?:\((?:cic|ocr|idmex)\))?\s*[:#=]?\s*(?:<<)?")
+PLACA = (r"(?:[A-Z]{3}[ -]?\d{3,4}(?:[ -]?[A-Z])?|[A-Z]{3}-\d{2}-\d{2}|\d{3}[ -]?[A-Z]{3}|[A-Z]{2}[ -]?\d{4,5}|[A-Z]\d{2}-?[A-Z]{3})")
+# En una columna de identificaciones solo se tapa lo que tiene forma de una: un inventario de "placas" lleva cantidades.
+FORMAS = {"INE": r"(?:IDMEX)?\d(?:[ -]?\d){8,17}", "PASAPORTE": r"[A-Z]{0,3}-?\d{6,10}", "LICENCIA": r"[A-Z]{0,3}-?\d{6,12}", "PLACAS": PLACA}
+
 PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
     ("CLAVE", r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", None, 0),
     ("CLAVE", r"(?i)\b[a-z][a-z0-9+.-]*://[^\s:/@]+:([^\s@/]+)@", None, 1),
@@ -57,10 +64,10 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
     ("CLAVE", rf"(?i)\bclave\s+es\s+{NO_CLAVE}([^\s\"',;.]{{3,}})(?=\s*(?:[.,;\n]|$))", None, 1),
     ("CLAVE", r"(?i)(?<!\[)\b(?:contraseña|contrasena|password|passwd|pwd|clave de acceso|clave|nip|pin|token|api[ _-]?key|cvv|cvc)"
               r"\b(?:\s+(?:es|de\s+\w+\s+es))?\s*[:=]?\s*[\"']?((?=[^\s\"',;]*[\d!@#$%&*_])[^\s\"',;\[]{3,})", None, 1),
-    ("INE", r"(?i)\b(?:ine|ife|credencial(?:\s+(?:de\s+elector|para\s+votar))?|idmex|ocr|cic)\b\s*(?:n[uú]m(?:ero)?\.?|no\.?)?\s*[:#=]?\s*(?:<<)?(\d{9,18})(?!\d)", None, 1),
-    ("PASAPORTE", r"(?i)\bpasaporte\b\s*(?:n[uú]m(?:ero)?\.?|no\.?)?\s*[:#=]?\s*([A-Z]?\d{8,10}|[A-Z]{1,3}\d{6,8})(?![\w-])", None, 1),
-    ("LICENCIA", r"(?i)\blicencia(?:\s+de\s+(?:conducir|manejo))?\s*(?:n[uú]m(?:ero)?\.?|no\.?|#|:)\s*:?\s*((?=[A-Z-]*\d)[A-Z\d-]{6,15})(?![\w-])", None, 1),
-    ("PLACAS", r"(?i)\bplacas?\b\s*(?:n[uú]m(?:ero)?\.?|no\.?)?\s*[:#=]?\s*((?=[A-Z-]*\d)[A-Z\d]{2,3}(?:-?[A-Z\d]{1,4}){1,2})(?![\w-])", None, 1),
+    ("INE", rf"(?i)\b(?:ine|ife|credencial|idmex|ocr|cic)(?![a-z]){RELLENO}(\d(?:[ -]?\d){{8,17}})(?!\d)", None, 1),
+    ("PASAPORTE", rf"(?i)\bpasaportes?\b{RELLENO}([A-Z]{{0,3}}-?\d{{6,10}})(?![\w-])", None, 1),
+    ("LICENCIA", rf"(?i)\blicencia\b{RELLENO}([A-Z]{{0,3}}-?\d{{6,12}})(?![\w-])", None, 1),
+    ("PLACAS", rf"(?i)\bplacas?\b{RELLENO}({PLACA})(?![\w-])", None, 1),
     ("CORREO", r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+", None, 0),
     ("CURP", rf"(?i)\b[A-Z]{{4}}{FECHA6}[HMX][A-Z]{{5}}[A-Z\d]\d\b", None, 0),
     ("CLAVE DE ELECTOR", r"(?i)\b[A-Z]{6}\d{8}[HM]\d{3}\b", None, 0),
@@ -84,6 +91,7 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
 # Lo que parece un dato pero no se puede asegurar: no se tapa, se avisa dónde está.
 DUDAS = [("posible nombre", re.compile(r"(?i)\b(?:cliente|nombre|paciente|destinatario|contacto|recibe|proveedor)\s*:\s*[^\W\d_]{2}")),
          ("posible teléfono", re.compile(r"(?<![\w.,$/-])\d{3}[ -]\d{2}[ -]?\d{2}(?![\w/-]|[.,]\d)|(?<![\w.,$/-])\d{2}(?:[ -]\d{2}){3}(?![\w/-]|[.,]\d)")),
+         ("posible identificación", re.compile(r"(?i)\b(?:ine|ife|idmex|pasaportes?|licencia de (?:manejo|conducir))(?![a-z])[^\n\[¦]{0,30}?(?:\d[ -]?){6,}")),
          ("posible contraseña", re.compile(r"(?i)\b(?:contrase[ñn]as?|passwords?|clave de acceso|token de acceso)\b(?![^\n]{0,40}¦)")),
          ("posible dirección", re.compile(r"\b(?i:calle|avenida|av\.?|colonia|col\.|fraccionamiento)\s+(?:(?:de|del|la|los|las)\s+)?[A-ZÁÉÍÓÚÜÑ]"))]
 
@@ -307,6 +315,10 @@ class Tapador:
     def celda(self, v, tipo, suave=False, clave=None):
         if not lleno(v) or isinstance(v, bool):
             return v
+        if tipo in FORMAS:
+            s = str(int(v) if isinstance(v, float) and v.is_integer() else v).strip()
+            if not re.fullmatch(FORMAS[tipo], s.strip("<"), re.I):
+                return self.texto(v, suave) if isinstance(v, str) else v
         if tipo:
             if llano(v) in self.dejar or not llano(v) or re.match(r"(?:no|sin|n a|na|pendiente|ningun[oa])\b(?! \d)", llano(v)) and len(llano(v)) < 20:
                 return v
@@ -334,7 +346,8 @@ class Tapador:
         if not e or e in self.dejar_columnas:
             return None
         if e in self.tapar_columnas:
-            return next((t for t, p in COLUMNAS.items() if re.search(p, e)), "CLIENTE")
+            t = next((t for t, p in COLUMNAS.items() if re.search(p, e)), "CLIENTE")
+            return "IDENTIFICACION" if t in FORMAS else t  # si la persona pide la columna, se tapa entera
         t = next((t for t, p in COLUMNAS.items() if re.search(p, e)), None)
         if t:
             return t
