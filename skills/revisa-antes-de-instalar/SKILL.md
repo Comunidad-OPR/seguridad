@@ -26,7 +26,7 @@ python3 scripts/revisa.py ARCHIVO
 
 ## 3. Lee tú lo que importa
 
-Lee, sin ejecutarlos, el `SKILL.md`, los programas, cada renglón marcado como `alta` y los de `media` que hablen de internet, de claves o de no decirte algo. Para sacar un archivo del ZIP usa `unzip -p ARCHIVO ruta/del/archivo`, que lo enseña sin guardarlo. Contesta para ti:
+Lee, sin ejecutarlos, el `SKILL.md`, los programas, todo archivo de texto que el `SKILL.md` o un programa mencionen, cada renglón marcado como `alta` y los de `media` que hablen de internet, de claves o de no decirte algo. Para sacar un archivo del ZIP usa `unzip -p ARCHIVO ruta/del/archivo`, que lo enseña sin guardarlo. Contesta para ti:
 
 - ¿Hace lo que dice su descripción, y solo eso? Una skill para escribir correos no necesita leer contraseñas.
 - ¿Manda algo a internet? ¿Qué, y a dónde? Compara `sitios_que_menciona` con lo que promete.

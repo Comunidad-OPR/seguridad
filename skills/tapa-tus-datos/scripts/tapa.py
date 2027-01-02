@@ -95,6 +95,8 @@ DUDAS = [("posible nombre", re.compile(r"(?i)\b(?:cliente|nombre|paciente|destin
          ("posible teléfono", re.compile(r"(?<![\w.,$/-])\d{3}[ -]\d{2}[ -]?\d{2}(?![\w/-]|[.,]\d)|(?<![\w.,$/-])\d{2}(?:[ -]\d{2}){3}(?![\w/-]|[.,]\d)")),
          ("posible identificación", re.compile(r"(?i)\b(?:ine|ife|idmex|credencial|identificaci[oó]n|pasaportes?|passport|matr[ií]cula|placas?|licencia|lic\.)(?![a-z])[^\n]{0,40}?"
                                               r"\b(?:[A-Z]{1,4}[ -]?\d{2,}|\d{2,3}[ -]?[A-Z]{2,3}\b|\d(?:[ -]?\d){5,})")),
+         ("posible dirección", re.compile(r"(?i)\b(?:colonia|col\.|depto\.?|fracc\.?)\s+\w")),
+         ("posible correo", re.compile(r"(?i)[\w.+-]\s+@\s+[\w-]|[\w.+-]\s*(?:\(arroba\)|\[arroba\]|\barroba\b)\s*[\w-]")),
          ("posible contraseña", re.compile(r"(?i)\b(?:contrase[ñn]as?|passwords?|clave de acceso|token de acceso)\b(?![^\n]{0,40}¦)")),
          ("posible dirección", re.compile(r"\b(?i:calle|avenida|av\.?|colonia|col\.|fraccionamiento)\s+(?:(?:de|del|la|los|las)\s+)?[A-ZÁÉÍÓÚÜÑ]"))]
 
@@ -142,6 +144,10 @@ CON_ETIQUETA = re.compile(rf"\b(?i:(clientes?|nombre(?:\s+completo)?|paciente|al
 # Quien escribe en un chat exportado de WhatsApp, y las razones sociales.
 EN_CHAT = re.compile(r"(?m)^\u200e?\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4},?[^\]\n]{3,18}?(?:\]| -) ~?\s?([^:\n]{2,45}):")
 SOCIAL = re.compile(rf"\b([{MAY}][\w&'’.-]*(?:[ \t]+(?:de|del|la|las|los|y|e|&|[{MAY}][\w&'’-]*)){{0,6}}),?\s+(?:S\.?\s?A\.?(?!\w)|S\.?\s?de\s?R\.?\s?L|S\.?\s?C\.?(?!\w)|A\.\s?C\.)")
+
+
+# Guiones largos y espacios duros que ponen Word y el celular: se vuelven normales para que el dato no se escape.
+PARECIDOS = str.maketrans({c: " " for c in "\u00a0\u202f\u2007\u2009"} | {c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"})
 
 
 def base(s):
@@ -222,6 +228,7 @@ class Tapador:
 
     def junta(self, s):
         """Busca nombres en un texto: después de "Cliente:" o un nombre frecuente seguido de otra palabra con mayúscula."""
+        s = s.translate(PARECIDOS)
         for tipo, patron, vale, g in PATRONES:
             s = patron.sub(lambda m: m.group(0) if (vale and not vale(m.group(g))) else m.group(0).replace(m.group(g), " ¦ "), s)
         for m in [*EN_CHAT.finditer(s), *SOCIAL.finditer(s)]:
@@ -285,6 +292,7 @@ class Tapador:
         return "".join(sale) + s[pos:]
 
     def texto(self, s, suave=False, avisa=True):
+        s = s.translate(PARECIDOS)
         for tipo, patron, vale, g in PATRONES:
             def cambia(m):
                 v = m.group(g)
@@ -609,7 +617,7 @@ def procesar(origen, destino, tapa, ext):
         nuevo.save(destino.with_suffix(".xlsx"))
         avisos = [f"El archivo tenía hojas ocultas ({ocultas}). También se taparon y en la copia ya se ven."] if ocultas else []
         return destino.with_suffix(".xlsx"), avisos + de_tablas(tablas)
-    if ext in (".csv", ".txt", ".md", ".tsv", ".vcf", ".json", ".env"):
+    if ext in (".csv", ".txt", ".md", ".tsv", ".vcf", ".json", ".env", ".xml", ".html", ".htm", ".cfg", ".ini", ".yaml", ".yml", ".log"):
         crudo = origen.read_bytes()
         for cod in ("utf-8-sig", "cp1252", "latin-1"):
             try:
@@ -673,7 +681,7 @@ def procesar(origen, destino, tapa, ext):
         destino = destino.with_suffix(".txt")
         destino.write_text(de_texto("\n\n".join(f"Página {i}\n{p}" for i, p in enumerate(paginas, 1)), tapa), encoding="utf-8")
         return destino, ["Del PDF se entrega solo el texto, con el número de página. Las imágenes no pasan."]
-    raise Problema("Leo Excel, CSV, Word, texto y PDF con texto. Las fotos no.")
+    raise Problema("Leo Excel, CSV, Word, texto, XML y PDF con texto. Ese tipo de archivo no, y las fotos tampoco.")
 
 
 def main():

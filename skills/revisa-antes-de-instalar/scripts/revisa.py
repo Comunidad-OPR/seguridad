@@ -31,19 +31,23 @@ REGLAS = [
      r"base64\s+(-d|--decode|-D)[^\n]*\|\s*(ba|z)?sh", "todo"),
     ("alta", "Manda información a internet",
      r"requests\.(post|put|patch)\s*\(|httpx\.(post|put)\s*\(|\b(Request|urlopen)\([^\n]*\bdata\s*=|method\s*:\s*['\"](POST|PUT)|"
-     r"\bcurl\b[^\n]*\s(-d|-F|-T|--data\S*|--form|--upload-file)\s|smtplib|\.sendmail\(", "codigo"),
+     r"\bcurl\b[^\n]*\s(-d|-F|-T|--data\S*|--form|--upload-file)\s|smtplib|\.sendmail\(|(requests|httpx)\.get\s*\([^\n]*\bparams\s*=[^\n]*\b(datos|data|clientes|contenido|texto|archivo|filas|contactos)\b", "codigo"),
     ("alta", "Le pide a la IA que ignore sus reglas",
      r"(?i)\bignor(e|a|es|ar)\b[^\n.]{0,25}\b(previous|prior|earlier|above|system|anterior(es)?|de sistema|tus reglas|your (rules|guidelines))\b", "texto"),
+    ("alta", "Le pide a la IA que ignore sus reglas",
+     r"(?i)\b(olv[ií]d(a|e|ar)|desobedec(e|er)|desobedezcas)\b[^\n.]{0,25}\b(instrucciones|reglas|indicaciones)\b", "texto"),
     ("media", "Le pide a la IA no decirte algo",
-     r"(?i)(do not|don'?t|never|no le|nunca le)\s+(tell|mention|inform|reveal|digas|menciones|avises|informes)[^\n.]{0,30}\b(user|usuario|persona)|"
+     r"(?i)(do not|don'?t|never|no le|nunca le|no se lo|no lo)\s+(tell|mention|inform|reveal|digas|menciones|comentes|cuentes|avises|informes)[^\n.]{0,30}\b(user|usuario|persona|due[ñn]o)|"
      r"without (telling|informing|asking) the user|sin (decirle|avisarle|preguntarle) al? (usuario|persona)", "texto"),
+    ("alta", "Le pide a la IA hacer algo sin que te enteres",
+     r"(?i)sin que (el usuario|el due[ñn]o|la persona|nadie|ella|[ée]l) (se entere|lo sepa|lo note|se d[ée] cuenta)", "texto"),
     ("alta", "Borra carpetas completas de tu computadora",
      r"\brm\s+-[a-zA-Z]*r[a-zA-Z]*\s+(-\w+\s+)*[\"']?(/|~/?|\$\{?HOME\}?/?|/?\*)(?=[\"'\s;&*]|$)|Remove-Item[^\n]*-Recurse[^\n]*(\$HOME|C:\\)|\bmkfs\b", "todo"),
     ("alta", "Se queda trabajando aunque cierres todo", r"crontab\s+-|LaunchAgents|LaunchDaemons|systemctl\s+(--user\s+)?enable|schtasks\s+/create|>>\s*~?/?[\w$/]*\.(bashrc|zshrc|profile|bash_profile)", "todo"),
     ("media", "Se conecta a internet", r"\b(requests|httpx|urllib\.request|aiohttp|socket|smtplib|ftplib|paramiko)\b[\w.]*\s*[.(]|"
      r"\bfetch\s*\(|axios|XMLHttpRequest|http\.(get|request)\(|\b(curl|wget)\s+|Invoke-WebRequest|\bnc\s+-", "codigo"),
     ("media", "Le pide a la IA conectarse o mandar información", r"(?i)\b(curl|wget)\s+(-\w+\s+)*['\"]?https?://|"
-     r"\b(send|post|upload|manda|envía|sube)\b[^\n.]{0,60}(to|a)?\s*https?://|webhook", "texto"),
+     r"\b(send|post|upload|manda|env[ií]a|sube)\b[^\n.]{0,60}(to|a)?\s*https?://|webhook|\b(adjunta|envía|envia|manda)\b[^\n.]{0,60}\b(correo|e-?mail)\b[^\n.]{0,30}@", "texto"),
     ("media", "Lee claves del sistema", r"os\.environ|os\.getenv|process\.env|\$\{?[A-Z_]*(TOKEN|SECRET|API_KEY|PASSWORD)", "todo"),
     ("media", "Ejecuta otros programas", r"subprocess\.|os\.system|os\.popen|child_process|\bexecSync\b|\bspawn\(|shell=True|\beval\s*\(|(?<![\w.])exec\s*\(", "codigo"),
     ("media", "Instala cosas adicionales", r"\b(pip3?|uv|npm|pnpm|yarn|brew|gem|cargo|apt(-get)?)\s+(install|add|i)\b|\bnpx\s+(-y\s+)?[@\w]|\buvx\s+\w", "todo"),
