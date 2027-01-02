@@ -90,6 +90,21 @@ PATRONES = [(t, re.compile(p, re.S), v, g) for t, p, v, g in [
     ("DIRECCION", rf"(?<!\w)[Cc][./]\s*[A-ZÁÉÍÓÚÜÑ\d]\w*(?:\s+\w+){{0,3}}?{NUMERO}(?:{COLONIA}|(?=\s*(?:[,.;)\n]|$)))", None, 0),
     ("DIRECCION", rf"\b[A-ZÁÉÍÓÚÜÑ]\w+\.?(?:\s+(?:de|del|la|las|los|[A-ZÁÉÍÓÚÜÑ]\w*\.?)){{0,4}}{NUMERO}(?:{COLONIA}|,?\s*(?i:int|interior|depto|departamento)\.?\s*[\w-]{{1,6}})", None, 0),
 ]]
+# Se tapa solo lo que casi seguro es contraseña: junto a estas palabras y con minúsculas y números, o con signos.
+# Lo demás (modelos, folios, combinaciones sueltas) no se toca: se avisa el renglón.
+TAPA_CLAVE = re.compile(r"(?i)(?<![^\W_])(?:wi[- ]?fi|internet|claves?|contrase[ñn]as?|passwords?|pass|pw|psw|nip|pin|login|user|usuario|admin|credenciales|hotspot)(?![^\W_])")
+HABLA_DE_CLAVES = re.compile(TAPA_CLAVE.pattern + r"|(?i:(?<![^\W_])(?:red|token|acceso|caja fuerte|alarma|candado|port[oó]n|router|m[oó]dem|netflix|combinaci[oó]n|abren? con|para entrar|se conectan|INFINITUM\w*)(?![^\W_]))")
+CLAVE_DE_COSA = re.compile(r"(?i)\bclaves?\s+(?:de\s+|del\s+)?(?:producto|prod\b|art[ií]culo|interna|cliente|elector|sat|cat[aá]logo)")
+SUELTA = re.compile(r"(?<![\w@./#*\[-])(?=[^\s,;\[\]]*[^\W\d_])(?=[^\s,;\[\]]*\d)[\w!@#$%&*+?.\-]{5,}[\w!@#$%&*+?]")
+NO_ES_CLAVE = re.compile(r"(?i)(?:\d+(?:[.,]\d+)?(?:ghz|mhz|mbps|mb|gb|megas|am|pm|hrs?)|.*[_-][25](?:\.4)?g(?:hz)?|www\..*|.*\.(?:com|mx)|\d+(?:er|ro|do|to|vo))")
+DE_PAPEL = re.compile(r"(?i)\b(?:folio|pedido|gu[ií]a|modelo|factura|lote|sku|orden)\W{0,4}$")
+COMBINACION = re.compile(r"(?i)(?:\babren? con|\bcombinaci[oó]n\b[^\n\d]{0,25}?)\s*(?<![\d$])(\d{2}(?:[- ]\d{2}){1,3}|\d{3,8})(?!\d|\s*(?:pesos|mm|cm|piezas))")
+CIERRA = re.compile(r"(?i)\b(?:caja fuerte|candado|port[oó]n|alarma|clave|chapa)\b")
+# Nombres que el programa no conoce: no se tapan, se avisa el renglón.
+TRATO = re.compile(r"(?i)\b(?:do[ñn]a|don|se[ñn]ora?|sra?\.?|profe|doctora?|lic\.|ing\.)\s+[^\W\d_]{3,}")
+MAYUSCULA = re.compile(r"(?<=[a-záéíóúñ0-9,] )[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}|(?<=[(\"“])[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}|(?<=\b[A-Z]\. )[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}|"
+                       r"(?:^\W*|[.;:!?]\s+)[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}(?=\s*:|\s+(?:\w+ó\b|(?:se|me|le|nos|no|ya|ha|aún|todavía)\s|deb\w+|dice|quiere|va\b|vino))")
+
 # Lo que parece un dato pero no se puede asegurar: no se tapa, se avisa dónde está.
 DUDAS = [("posible nombre", re.compile(r"(?i)\b(?:cliente|nombre|paciente|destinatario|contacto|recibe|proveedor)\s*:\s*[^\W\d_]{2}")),
          ("posible teléfono", re.compile(r"(?<![\w.,$/-])\d{3}[ -]\d{2}[ -]?\d{2}(?![\w/-]|[.,]\d)|(?<![\w.,$/-])\d{2}(?:[ -]\d{2}){3}(?![\w/-]|[.,]\d)")),
@@ -200,9 +215,7 @@ class Tapador:
         return self.vistos[k][0]
 
     def duda(self, que):
-        self.dudas.setdefault(que, [])
-        if self.lugar not in self.dudas[que]:
-            self.dudas[que].append(self.lugar)
+        self.dudas.setdefault(que, {})[self.lugar] = None  # sin repetir y sin recorrer la lista
 
     # Primera vuelta: juntar los nombres de todo el archivo
     def agrega(self, nombre, tipo="CLIENTE", clave=None):
@@ -302,10 +315,24 @@ class Tapador:
                 a = m.start(g) - m.start()
                 return m.group(0)[:a] + self.codigo(tipo, v) + m.group(0)[a + len(v):]
             s = patron.sub(cambia, s)
+        if not suave:
+            s = "\n".join(self.claves_sueltas(x) for x in s.split("\n"))
         s = self.nombres(s, suave)
         if avisa:
             self.revisa(s, suave)
         return s
+
+    def claves_sueltas(self, l):
+        def cambia(m, g=0):
+            v = m.group(g)
+            if llano(v) in self.dejar or (not g and (NO_ES_CLAVE.fullmatch(v) or DE_PAPEL.search(l[:m.start()])
+                                                     or not (re.search(r"[a-zñ]", v) and re.search(r"\d", v) or re.search(r"[!@#$%&*+?.]", v)))):
+                return m.group(0)
+            a = m.start(g) - m.start()
+            return m.group(0)[:a] + self.codigo("CLAVE", v) + m.group(0)[a + len(v):]
+        if TAPA_CLAVE.search(l) and not CLAVE_DE_COSA.search(l):
+            l = SUELTA.sub(cambia, l)
+        return COMBINACION.sub(lambda m: cambia(m, 1), l) if CIERRA.search(l) else l
 
     def revisa(self, s, suave):
         """Anota dónde quedó algo que parece un dato, sin decir cuál."""
@@ -319,8 +346,13 @@ class Tapador:
             for que, p in DUDAS:
                 if any(llano(m.group()) not in self.dejar for m in p.finditer(libre)):
                     self.duda(que)
-            if not suave and any(base(m.group()) in PILA and base(m.group()) not in ("abril", "sol", "mar") and m.group()[0].isupper() and base(m.group()) not in self.dejar
-                                 for m in PALABRA.finditer(libre)):
+            if HABLA_DE_CLAVES.search(libre):
+                self.duda("posible contraseña")
+            if not suave and any(base(m.group()) in PILA and base(m.group()) not in ("abril", "sol", "mar") and (m.group()[0].isupper() or base(m.group()) not in COMUNES)
+                                 and base(m.group()) not in self.dejar for m in PALABRA.finditer(libre)):
+                self.duda("posible nombre")
+            if not suave and (TRATO.search(libre) or any(
+                    base(m.group().split()[-1]) not in ETIQUETAS and base(m.group().split()[-1]) not in self.dejar for m in MAYUSCULA.finditer(libre))):
                 self.duda("posible nombre")
             if solo:
                 self.lugar = ""
@@ -720,8 +752,12 @@ def main():
             avisos.append("Venían claves. Si alguna tenía espacios, revisa que no haya quedado un pedazo.")
         if ext not in (".xlsx", ".xlsm", ".csv", ".tsv") and not a.nombre:
             avisos.append("No se dieron nombres con --nombre. En un texto solo se reconocen algunos nombres frecuentes: pregunta quiénes aparecen y vuelve a correrlo.")
+        if any(len(d) > 200 for d in t.dudas.values()):
+            avisos.append("Hay más lugares por revisar que los que se listan. Lee la copia completa.")
+        if ext not in (".xlsx", ".xlsm", ".csv", ".tsv"):
+            avisos.append("En notas y texto libre no reconozco todos los nombres ni todas las contraseñas: léelo completo, no solo los renglones señalados.")
         avisos.append("No se puede asegurar que se tapó todo. Una persona debe leer la copia completa antes de compartirla.")
-        revisar = [{"que": q, "cuantos": len(d), "donde": d[:15]} for q, d in t.dudas.items()]
+        revisar = [{"que": q, "cuantos": len(d), "donde": list(d)[:200]} for q, d in t.dudas.items()]
         return {"revisar_antes_de_compartir": True, "por_revisar": revisar, "copia": str(hecho), "tapados": dict(t.cuenta), "distintos": dict(t.por_tipo),
                 "encontro_claves": t.cuenta["CLAVE"] > 0, "avisos": avisos}
     return correr(principal)
