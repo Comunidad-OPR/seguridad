@@ -410,6 +410,10 @@ class Tabla:
             if t and (dos or es_etiqueta(f[a])) and not es_etiqueta(f[b]) and (
                     dos or parece_dato(f[b]) or (t in FORMAS and (re.fullmatch(FORMAS[t], str(f[b]).strip(), re.I) if cols else re.search(r"\d", str(f[b])))) or (not cols and (self.etiqueta_en(i + 1, a) or (self.etiqueta_en(i - 1, a) and len(ll) == 2)))):
                 r[b] = t
+            elif t in FORMAS and re.search(r"\d", str(f[b])) and re.search(r"[^\W\d_]", str(f[b])):
+                self.tapa.lugar = f"{self.hoja}renglón {i + 1 + self.desde}, columna {letra(b)}"
+                self.tapa.duda("posible identificación")
+                self.tapa.lugar = ""
         return r
 
     def es_titulo(self, i, cols):
